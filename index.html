@@ -1,1 +1,701 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamOS — Unified AI Government Exam Prep Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    }
+    .panel.hidden { display: none; }
+    .toast.hidden { display: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Unified Sidebar Navigation -->
+    <aside class="w-full lg:w-64 bg-white dark:bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow">
+            EX
+          </div>
+          <div>
+            <h1 class="text-sm font-extrabold leading-tight">ExamOS AI</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">UKSSSC • VPDO • Patwari</p>
+          </div>
+        </div>
+        <button type="button" id="themeBtn" class="lg:hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">
+          🌓
+        </button>
+      </div>
+
+      <nav class="p-2.5 flex lg:flex-col gap-1 overflow-x-auto no-scrollbar" id="mainNav">
+        <button type="button" data-tab="overview" class="nav-btn whitespace-nowrap flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span>📊</span><span data-i18n="nav_overview">डैशबोर्ड</span>
+        </button>
+        <button type="button" data-tab="quiz" class="nav-btn whitespace-nowrap flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span class="flex items-center gap-2.5"><span>🧠</span><span data-i18n="nav_quiz">MCQ व PYQ इंजन</span></span>
+        </button>
+        <button type="button" data-tab="weak" class="nav-btn whitespace-nowrap flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span class="flex items-center gap-2.5"><span>🎯</span><span data-i18n="nav_weak">कमज़ोर बिंदु</span></span>
+          <span id="weakBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">0</span>
+        </button>
+        <button type="button" data-tab="tutor" class="nav-btn whitespace-nowrap flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span>🤖</span><span data-i18n="nav_tutor">AI ट्यूटर (RAG)</span>
+        </button>
+        <button type="button" data-tab="psych" class="nav-btn whitespace-nowrap flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span class="flex items-center gap-2.5"><span>🔁</span><span data-i18n="nav_psych">SM-2 व फ़ोकस</span></span>
+          <span id="dueBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">0</span>
+        </button>
+        <button type="button" data-tab="planner" class="nav-btn whitespace-nowrap flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span>📅</span><span data-i18n="nav_planner">स्टडी प्लानर</span>
+        </button>
+      </nav>
+
+      <div class="mt-auto p-4 border-t border-slate-200 dark:border-slate-800 hidden lg:flex items-center justify-between gap-2">
+        <button type="button" id="langBtn" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          अ / A: हिंदी
+        </button>
+        <button type="button" id="themeBtnDesktop" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          🌓
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-20">
+        <div>
+          <h2 id="pageTitle" class="text-base sm:text-lg font-extrabold">छात्र डैशबोर्ड</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">लक्ष्य परीक्षा: <strong>Uttarakhand Graduate Level</strong> • Auto-Saved Locally</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+            🔥 <span id="hdrStreak">3</span> दिन स्ट्रीक
+          </span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
+            ⏱ <span id="hdrFocusMins">0</span>m आज
+          </span>
+        </div>
+      </header>
+
+      <div class="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="panel space-y-5">
+          <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 text-white p-5 sm:p-6 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-indigo-100">व्यक्तिगत AI तैयारी स्थिति</p>
+                <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">लक्ष्य स्कोर: 78 / 100 अंक</h3>
+                <p class="text-xs text-indigo-100 mt-1">80/20 कोर + स्मरण-आधारित दोहराव (SM-2) + वेरिफ़ाइड PYQs</p>
+              </div>
+              <div class="text-left sm:text-right">
+                <div class="text-3xl font-extrabold" id="ovAccuracy">0%</div>
+                <div class="text-xs text-indigo-100">क्विज़ सटीकता</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <p class="text-xs text-slate-500">हल किए प्रश्न</p>
+              <p id="ovAttempted" class="text-2xl font-extrabold mt-1 text-indigo-600">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-rose-200 dark:border-rose-900/50 shadow-sm">
+              <p class="text-xs text-rose-500">कमज़ोर प्रश्न</p>
+              <p id="ovWeak" class="text-2xl font-extrabold mt-1 text-rose-600">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-emerald-200 dark:border-emerald-900/50 shadow-sm">
+              <p class="text-xs text-emerald-600">SM-2 देय कार्ड</p>
+              <p id="ovDue" class="text-2xl font-extrabold mt-1 text-emerald-600">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <p class="text-xs text-slate-500">आज के कार्य पूर्ण</p>
+              <p id="ovPlanDone" class="text-2xl font-extrabold mt-1 text-blue-600">0/0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <button type="button" data-goto="quiz" class="goto-btn p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left transition shadow-sm">
+              <p class="text-sm font-bold text-indigo-600">🧠 MCQ व PYQ अभ्यास →</p>
+              <p class="text-xs text-slate-500 mt-1">गलत उत्तर अपने-आप कमज़ोर बिंदु में सेव होते हैं</p>
+            </button>
+            <button type="button" data-goto="tutor" class="goto-btn p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-400 text-left transition shadow-sm">
+              <p class="text-sm font-bold text-violet-600">🤖 AI ट्यूटर (RAG) →</p>
+              <p class="text-xs text-slate-500 mt-1">केवल स्वीकृत नोट्स व पृष्ठ उद्धरण से उत्तर</p>
+            </button>
+            <button type="button" data-goto="psych" class="goto-btn p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left transition shadow-sm">
+              <p class="text-sm font-bold text-emerald-600">🔁 SM-2 व पोमोडोरो →</p>
+              <p class="text-xs text-slate-500 mt-1">Active Recall व 25 मिनट फ़ोन-मुक्त सत्र</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB 2: MCQ & PYQ ENGINE -->
+        <section id="tab-quiz" class="panel hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="qModeAll" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">All (PYQ + AI)</button>
+              <button type="button" id="qModePyq" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Verified PYQs Only</button>
+              <button type="button" id="qModeWeak" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Weak Only</button>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">Negative Marking: <strong class="text-rose-600">-0.25</strong></span>
+          </div>
+          <div id="quizCard" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4"></div>
+        </section>
+
+        <!-- TAB 3: WEAK AREA NOTEBOOK -->
+        <section id="tab-weak" class="panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">ऑटो-सेव कमज़ोर बिंदु व गलत प्रश्न</h3>
+            <button type="button" id="retakeWeakBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+              Retake Weak Only →
+            </button>
+          </div>
+          <div id="weakList" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB 4: AI CHAT TUTOR (RAG) -->
+        <section id="tab-tutor" class="panel hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[70vh] overflow-hidden">
+            <!-- No-Code Live AI Settings Bar -->
+            <div class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 bg-indigo-50/70 dark:bg-indigo-950/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span id="aiModeBadge" class="px-2 py-0.5 rounded-full font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  ऑफ़लाइन नोट्स मोड
+                </span>
+                <span class="text-[11px] text-slate-600 dark:text-slate-300 hidden sm:inline">बिना सर्वर / बिना डेवलपर सीधा Gemini AI जोड़ें</span>
+              </div>
+              <button type="button" id="toggleAiKeyBox" class="px-2.5 py-1 rounded-lg font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                ⚙️ AI Key सेट करें
+              </button>
+            </div>
+            <div id="aiKeyBox" class="hidden px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center text-xs">
+              <input id="geminiKeyInput" type="password" placeholder="अपनी Gemini API Key यहाँ पेस्ट करें (AIza...) — केवल आपके ब्राउज़र में सेव होगी" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div class="flex gap-1.5">
+                <button type="button" id="saveGeminiKeyBtn" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-700 text-white">सेव करें</button>
+                <button type="button" id="clearGeminiKeyBtn" class="px-3 py-1.5 rounded-lg font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300">हटाएँ</button>
+              </div>
+            </div>
+
+            <div class="p-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-2 bg-slate-50 dark:bg-slate-800/40">
+              <button type="button" data-q="कालसी शिलालेख को संक्षेप में समझाओ" class="chip-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">कालसी शिलालेख</button>
+              <button type="button" data-q="पौरव वंश और तालेश्वर ताम्रपत्र" class="chip-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">पौरव वंश</button>
+              <button type="button" data-q="LBSNAA और ARIES की मुख्य तिथियाँ" class="chip-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">LBSNAA &amp; ARIES</button>
+              <button type="button" data-q="सोमचंद और चंद राजवंश" class="chip-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">चंद राजवंश</button>
+            </div>
+            <div id="chatBox" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+            <form id="chatForm" class="p-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+              <input id="chatInput" type="text" placeholder="स्वीकृत नोट्स से प्रश्न पूछें (उदा: कालसी, पौरव, ARIES, सोमचंद)..." class="flex-1 px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">भेजें →</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 5: PSYCHOLOGY (SM-2 & POMODORO) -->
+        <section id="tab-psych" class="panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="text-base font-bold">🔁 Spaced Repetition (SM-2)</h3>
+            <div id="srBox" class="space-y-3"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center text-center space-y-4">
+            <h3 class="text-base font-bold">⏱️ पोमोडोरो फ़ोकस टाइमर (25 मिनट)</h3>
+            <div class="w-44 h-44 rounded-full border-8 border-emerald-100 dark:border-emerald-900/40 flex items-center justify-center">
+              <span id="pomoTime" class="text-4xl font-extrabold tabular-nums">25:00</span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="pomoToggleBtn" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Start Focus</button>
+              <button type="button" id="pomoResetBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Reset</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: STUDY PLANNER -->
+        <section id="tab-planner" class="panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">दैनिक स्मार्ट अध्ययन योजना</h3>
+              <p class="text-xs text-slate-500">पूर्ण होने पर टिक करें या छूटे कार्यों को रीबैलेंस करें</p>
+            </div>
+            <button type="button" id="rebalanceBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition">
+              🔄 छूटे कार्य रीबैलेंस करें
+            </button>
+          </div>
+          <div id="planList" class="space-y-2.5"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toastBox" class="toast hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const STORAGE_KEY = 'examos_unified_v1';
+
+      const QUESTIONS = [
+        { id: 'q1', source: 'PYQ', ref: 'UKSSSC Graduate Level 2021', topic: 'कालसी शिलालेख', q: 'कालसी शिलालेख की खोज 1860 ई. में किसने की थी?', options: ['हेनवुड', 'मि. फॉरेस्ट', 'रिवेट कार्नक', 'दयाराम साहनी'], ans: 1, exp: '1860 ई. में मि. फॉरेस्ट ने कालसी शिलालेख (अशोक का 13वाँ, प्राकृत/ब्राह्मी) की खोज की।' },
+        { id: 'q2', source: 'PYQ', ref: 'UKSSSC VPDO 2023', topic: 'प्रमुख संस्थान', q: 'भारतीय पशु चिकित्सा शोध संस्थान (IVRI), मुक्तेश्वर की स्थापना 1893 में किस नाम से हुई?', options: ['वेटनरी कॉलेज', 'इम्पीरियल बैक्टीरियोलॉजिकल लैबोरेटरी', 'राष्ट्रीय पशु केंद्र', 'एल्फ्रेड लैब'], ans: 1, exp: '1893 में एल्फ्रेड लिंगार्ड द्वारा इम्पीरियल बैक्टीरियोलॉजिकल लैबोरेटरी के रूप में स्थापित हुआ।' },
+        { id: 'q3', source: 'AI_GENERATED', ref: 'B.S. Negi • p.11', topic: 'पौरव वंश', q: 'तालेश्वर ताम्रपत्र (1915, अल्मोड़ा) का संबंध किस राजवंश से है?', options: ['कुणिन्द वंश', 'ब्रह्मपुर का पौरव वंश', 'चंद राजवंश', 'नाग वंश'], ans: 1, exp: 'तालेश्वर ताम्रपत्र पौरव वंश का मुख्य स्रोत है; इसमें सिंचित भूमि = केदार व असिंचित = सारी।' },
+        { id: 'q4', source: 'AI_GENERATED', ref: 'B.S. Negi • p.16', topic: 'चंद राजवंश', q: 'चम्पावत के राजबुंगा किले से चंद वंश की स्थापना किसने की?', options: ['सोमचंद', 'गरूड़ ज्ञानचंद', 'भारतीचंद', 'रूद्रचंद'], ans: 0, exp: 'सोमचंद ने 1020–1025 ई. में राजबुंगा किले से स्थापना की और 4 किलेदार नियुक्त किए।' },
+        { id: 'q5', source: 'PYQ', ref: 'UKPSC Patwari 2023', topic: 'सामान्य हिंदी', q: '"स्वागत" शब्द में कौन-सी संधि है?', options: ['दीर्घ संधि', 'गुण संधि', 'यण संधि', 'अयादि संधि'], ans: 2, exp: 'सु + आगत = स्वागत (यण स्वर संधि)।' }
+      ];
+
+      const RAG_CHUNKS = [
+        { kw: ['कालसी', 'अशोक', 'फॉरेस्ट', '1860'], text: 'कालसी शिलालेख (यमुना-टोंस संगम, देहरादून) की खोज 1860 में मि. फॉरेस्ट ने की। यह अशोक का 13वाँ शिलालेख है (प्राकृत/ब्राह्मी)।', cite: 'UKSSSC PYQ 2021 / B.S. Negi p.8' },
+        { kw: ['पौरव', 'तालेश्वर', 'केदार', 'सारी'], text: 'ब्रह्मपुर का पौरव वंश (विष्णुवर्मन प्रथम) का मुख्य स्रोत 1915 का तालेश्वर ताम्रपत्र है। सिंचित भूमि = केदार, असिंचित = सारी।', cite: 'B.S. Negi p.11' },
+        { kw: ['lbsnaa', 'aries', '1959', '1954', 'मसूरी', 'नैनीताल'], text: 'LBSNAA मसूरी: 1959 स्थापना, 1972 नामकरण, 1973 "राष्ट्रीय" शब्द। ARIES: 1954 वाराणसी → 1961 मनोरा पहाड़ी (नैनीताल) → 2004 स्वायत्त।', cite: 'B.S. Negi p.1' },
+        { kw: ['सोमचंद', 'चंद', 'राजबुंगा', 'चम्पावत'], text: 'सोमचंद (1020–25 ई.) ने राजबुंगा किले (चम्पावत) से चंद वंश की स्थापना की। उन्हें कुमाऊँ में पंचायती राज का जनक माना जाता है।', cite: 'B.S. Negi p.16' }
+      ];
+
+      const DEFAULT_STATE = {
+        lang: 'hi',
+        dark: false,
+        geminiApiKey: '',
+        attempted: 0,
+        correct: 0,
+        weakIds: [],
+        focusMins: 0,
+        streak: 3,
+        srCards: [
+          { id: 's1', q: 'कालसी शिलालेख की खोज किसने की और इसकी लिपि क्या है?', a: '1860 ई. में मि. फॉरेस्ट • प्राकृत भाषा व ब्राह्मी लिपि।', due: true, interval: 1 },
+          { id: 's2', q: 'पौरव काल में सिंचित व असिंचित भूमि को क्या कहते थे?', a: 'सिंचित = केदार | असिंचित = सारी।', due: true, interval: 1 },
+          { id: 's3', q: 'LBSNAA के नाम में "राष्ट्रीय" शब्द कब जोड़ा गया?', a: '1973 ई. में (स्थापना 1 सितम्बर 1959)।', due: false, interval: 4 }
+        ],
+        plan: [
+          { id: 'p1', title: 'B.S. Negi: संस्थान व प्राचीन इतिहास रिवीज़न', mins: 45, status: 'pending' },
+          { id: 'p2', title: '20 Verified UKSSSC PYQs (-0.25 Neg. Marking)', mins: 25, status: 'done' },
+          { id: 'p3', title: 'SM-2 Due Flashcards (Phone Away)', mins: 20, status: 'missed' }
+        ],
+        chat: [{ role: 'assistant', text: 'नमस्ते! मैं आपका RAG-आधारित AI ट्यूटर हूँ। केवल स्वीकृत नोट्स (B.S. Negi व Verified PYQs) से उद्धरण सहित जवाब दूँगा।', cite: '' }]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw)) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      let state = loadState();
+      let qMode = 'all';
+      let qPool = QUESTIONS.slice();
+      let qIdx = 0;
+      let qAnswered = false;
+      let srRevealed = false;
+      let pomoSec = 25 * 60;
+      let pomoId = null;
+
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 2300);
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', !!state.dark);
+      }
+
+      function updateMeta() {
+        const acc = state.attempted ? Math.round((state.correct / state.attempted) * 100) : 0;
+        const dueCount = state.srCards.filter(c => c.due).length;
+        const donePlan = state.plan.filter(p => p.status === 'done').length;
+
+        document.getElementById('weakBadge').textContent = String(state.weakIds.length);
+        document.getElementById('dueBadge').textContent = String(dueCount);
+        document.getElementById('hdrStreak').textContent = String(state.streak);
+        document.getElementById('hdrFocusMins').textContent = String(state.focusMins);
+        document.getElementById('ovAccuracy').textContent = acc + '%';
+        document.getElementById('ovAttempted').textContent = String(state.attempted);
+        document.getElementById('ovWeak').textContent = String(state.weakIds.length);
+        document.getElementById('ovDue').textContent = String(dueCount);
+        document.getElementById('ovPlanDone').textContent = `${donePlan}/${state.plan.length}`;
+      }
+
+      function buildQuizPool() {
+        if (qMode === 'pyq') qPool = QUESTIONS.filter(q => q.source === 'PYQ');
+        else if (qMode === 'weak') qPool = QUESTIONS.filter(q => state.weakIds.includes(q.id));
+        else qPool = QUESTIONS.slice();
+        qIdx = 0;
+        qAnswered = false;
+      }
+
+      function renderQuiz() {
+        const card = document.getElementById('quizCard');
+        if (!qPool.length) {
+          card.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">इस मोड में अभी कोई प्रश्न नहीं है।</div>`;
+          return;
+        }
+        const q = qPool[qIdx];
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded font-bold text-[10px] ${q.source === 'PYQ' ? 'bg-indigo-600 text-white' : 'bg-amber-500 text-white'}">${q.source === 'PYQ' ? 'VERIFIED PYQ' : 'AI PRACTICE'}</span>
+              <span class="text-slate-500">${esc(q.ref)}</span>
+            </div>
+            <span class="font-bold text-slate-500">Q ${qIdx + 1} / ${qPool.length}</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold leading-relaxed">${esc(q.q)}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${q.options.map((opt, i) => `
+              <button type="button" data-oi="${i}" class="opt-btn text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs sm:text-sm font-medium transition">
+                <strong class="text-indigo-600 mr-1.5">${String.fromCharCode(65 + i)}.</strong>${esc(opt)}
+              </button>
+            `).join('')}
+          </div>
+          <div id="qFb" class="hidden p-3.5 rounded-xl text-xs"></div>
+          <div class="flex justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" id="qPrev" ${qIdx === 0 ? 'disabled' : ''} class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 disabled:opacity-40">← पिछला</button>
+            <button type="button" id="qNext" ${qIdx >= qPool.length - 1 ? 'disabled' : ''} class="px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white disabled:opacity-40">अगला →</button>
+          </div>
+        `;
+        card.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (qAnswered) return;
+            qAnswered = true;
+            const chosen = Number(btn.getAttribute('data-oi'));
+            const ok = chosen === q.ans;
+            state.attempted += 1;
+            if (ok) {
+              state.correct += 1;
+              state.weakIds = state.weakIds.filter(id => id !== q.id);
+            } else if (!state.weakIds.includes(q.id)) {
+              state.weakIds.push(q.id);
+              toast('कमज़ोर बिंदु में ऑटो-सेव हुआ!');
+            }
+            save();
+            updateMeta();
+            card.querySelectorAll('.opt-btn').forEach(ob => {
+              const oi = Number(ob.getAttribute('data-oi'));
+              ob.disabled = true;
+              if (oi === q.ans) ob.className = 'opt-btn text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-xs sm:text-sm font-bold';
+              else if (oi === chosen && !ok) ob.className = 'opt-btn text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-xs sm:text-sm font-bold';
+              else ob.className = 'opt-btn text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 opacity-50 text-xs sm:text-sm';
+            });
+            const fb = document.getElementById('qFb');
+            fb.classList.remove('hidden');
+            fb.className = `p-3.5 rounded-xl text-xs border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200' : 'bg-rose-50 border-rose-200 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200'}`;
+            fb.innerHTML = `<strong>${ok ? '✓ सही!' : '✕ गलत:'}</strong> ${esc(q.exp)}`;
+          });
+        });
+        document.getElementById('qPrev').addEventListener('click', () => { if (qIdx > 0) { qIdx--; qAnswered = false; renderQuiz(); } });
+        document.getElementById('qNext').addEventListener('click', () => { if (qIdx < qPool.length - 1) { qIdx++; qAnswered = false; renderQuiz(); } });
+      }
+
+      function renderWeak() {
+        const items = QUESTIONS.filter(q => state.weakIds.includes(q.id));
+        const box = document.getElementById('weakList');
+        if (!items.length) {
+          box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200 dark:border-slate-800">कोई कमज़ोर प्रश्न नहीं है। 🎉</div>`;
+          return;
+        }
+        box.innerHTML = items.map(q => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-rose-200 dark:border-rose-900/50 space-y-1.5">
+            <p class="text-xs font-bold text-rose-600">${esc(q.topic)} • ${esc(q.ref)}</p>
+            <p class="text-sm font-bold">${esc(q.q)}</p>
+            <p class="text-xs text-emerald-700 dark:text-emerald-400"><strong>सही:</strong> ${esc(q.options[q.ans])}</p>
+            <p class="text-xs text-slate-500">${esc(q.exp)}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderChat() {
+        const box = document.getElementById('chatBox');
+        const badge = document.getElementById('aiModeBadge');
+        if (badge) {
+          if (state.geminiApiKey) {
+            badge.textContent = '🟢 Live Gemini AI चालू';
+            badge.className = 'px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200';
+          } else {
+            badge.textContent = 'ऑफ़लाइन नोट्स मोड';
+            badge.className = 'px-2 py-0.5 rounded-full font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
+          }
+        }
+        box.innerHTML = state.chat.map(m => `
+          <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm ${m.role === 'user' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100'}">
+              <p class="whitespace-pre-line">${esc(m.text)}</p>
+              ${m.cite ? `<p class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 mt-1">📄 Source: ${esc(m.cite)}</p>` : ''}
+            </div>
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function askTutor(text) {
+        const q = text.trim();
+        if (!q) return;
+        state.chat.push({ role: 'user', text: q, cite: '' });
+
+        const ql = q.toLowerCase();
+        const matches = RAG_CHUNKS.filter(c => c.kw.some(k => ql.includes(k)));
+        const contextChunks = matches.length ? matches : RAG_CHUNKS;
+
+        if (!state.geminiApiKey) {
+          if (matches.length) {
+            state.chat.push({ role: 'assistant', text: matches[0].text, cite: matches[0].cite });
+          } else {
+            state.chat.push({
+              role: 'assistant',
+              text: 'मेरे स्वीकृत नोट्स में इसका सत्यापित स्रोत नहीं मिला। कृपया कालसी, पौरव, LBSNAA, ARIES या सोमचंद के बारे में पूछें — या ऊपर "AI Key सेट करें" में अपनी Gemini API Key डालें।',
+              cite: ''
+            });
+          }
+          save();
+          renderChat();
+          return;
+        }
+
+        state.chat.push({ role: 'assistant', text: 'सोच रहा हूँ... (Approved Notes चेक हो रहे हैं)', cite: '' });
+        renderChat();
+
+        const contextText = contextChunks.map((c, i) => `[Chunk ${i + 1} | Source: ${c.cite}]\n${c.text}`).join('\n\n');
+        const langRule = state.lang === 'hi' ? 'Answer clearly in simple Hindi (Devanagari).' : 'Answer clearly in concise English.';
+        const prompt = [
+          'You are an evidence-based Government Exam Personal Tutor (UKSSSC / VPDO / Patwari).',
+          'STRICT RULES:',
+          '1. Prefer the approved notes context below and cite sources inline like [Source: ...].',
+          '2. Never invent fake PYQ years or unverified facts.',
+          langRule,
+          '',
+          'APPROVED NOTES:',
+          contextText,
+          '',
+          'STUDENT QUESTION:',
+          q
+        ].join('\n');
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.2 }
+            })
+          });
+
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'उत्तर प्राप्त नहीं हुआ।';
+          const citeStr = matches.length ? matches.map(m => m.cite).join(' | ') : 'Gemini AI (General + Notes)';
+          state.chat[state.chat.length - 1] = { role: 'assistant', text: replyText, cite: citeStr };
+        } catch (err) {
+          state.chat[state.chat.length - 1] = {
+            role: 'assistant',
+            text: matches.length
+              ? `Live AI कनेक्ट नहीं हो सका (${err.message}), इसलिए ऑफ़लाइन स्वीकृत नोट्स से उत्तर दे रहा हूँ:\n\n${matches[0].text}`
+              : `Live AI कनेक्ट नहीं हो सका (${err.message})। कृपया अपनी Gemini API Key और इंटरनेट चेक करें।`,
+            cite: matches.length ? matches[0].cite : ''
+          };
+        }
+        save();
+        renderChat();
+      }
+
+      function renderSR() {
+        const due = state.srCards.filter(c => c.due);
+        const box = document.getElementById('srBox');
+        if (!due.length) {
+          box.innerHTML = `<div class="p-6 text-center text-sm text-emerald-600 font-semibold">सभी SM-2 कार्ड पूरे हो गए! 🎉</div>`;
+          return;
+        }
+        const c = due[0];
+        box.innerHTML = `
+          <p class="text-sm font-bold">${esc(c.q)}</p>
+          ${srRevealed ? `
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-xs sm:text-sm border border-emerald-200 dark:border-emerald-900/50">${esc(c.a)}</div>
+            <div class="flex gap-2">
+              <button type="button" data-ok="0" class="sr-rate flex-1 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Again (1d)</button>
+              <button type="button" data-ok="1" class="sr-rate flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Good (4d)</button>
+            </div>
+          ` : `<button type="button" id="srRevBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-indigo-600 text-white">उत्तर देखें (Recall First)</button>`}
+        `;
+        if (!srRevealed) document.getElementById('srRevBtn').addEventListener('click', () => { srRevealed = true; renderSR(); });
+        else box.querySelectorAll('.sr-rate').forEach(b => b.addEventListener('click', () => {
+          const ok = b.getAttribute('data-ok') === '1';
+          c.due = !ok;
+          c.interval = ok ? 4 : 1;
+          srRevealed = false;
+          save();
+          updateMeta();
+          renderSR();
+          toast(ok ? 'अगला रिवीज़न 4 दिन बाद!' : '1 दिन बाद फिर रिवाइज़ करें।');
+        }));
+      }
+
+      function renderPlan() {
+        document.getElementById('planList').innerHTML = state.plan.map(p => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${p.status === 'missed' ? 'border-amber-300' : 'border-slate-200 dark:border-slate-800'} flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold ${p.status === 'done' ? 'line-through text-slate-400' : ''}">${esc(p.title)}</p>
+              <p class="text-xs text-slate-500">${p.mins} मिनट • स्थिति: <strong>${esc(p.status)}</strong></p>
+            </div>
+            <button type="button" data-pid="${esc(p.id)}" class="plan-toggle px-3 py-1.5 rounded-xl text-xs font-bold ${p.status === 'done' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-600 text-white'}">
+              ${p.status === 'done' ? '✓ Done' : 'Mark Done'}
+            </button>
+          </div>
+        `).join('');
+        document.querySelectorAll('.plan-toggle').forEach(b => b.addEventListener('click', () => {
+          const item = state.plan.find(x => x.id === b.getAttribute('data-pid'));
+          if (item) {
+            item.status = item.status === 'done' ? 'pending' : 'done';
+            save();
+            updateMeta();
+            renderPlan();
+          }
+        }));
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          const act = b.getAttribute('data-tab') === tab;
+          b.className = 'nav-btn whitespace-nowrap flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ' +
+            (act ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800');
+        });
+        const titles = {
+          overview: state.lang === 'hi' ? 'छात्र डैशबोर्ड' : 'Student Dashboard',
+          quiz: state.lang === 'hi' ? 'MCQ व PYQ इंजन' : 'MCQ & PYQ Engine',
+          weak: state.lang === 'hi' ? 'कमज़ोर बिंदु' : 'Weak Area Notebook',
+          tutor: state.lang === 'hi' ? 'AI ट्यूटर (RAG)' : 'AI Chat Tutor (RAG)',
+          psych: state.lang === 'hi' ? 'SM-2 व फ़ोकस' : 'SM-2 & Focus Engine',
+          planner: state.lang === 'hi' ? 'स्टडी प्लानर' : 'Smart Study Planner'
+        };
+        document.getElementById('pageTitle').textContent = titles[tab];
+        updateMeta();
+        if (tab === 'quiz') renderQuiz();
+        if (tab === 'weak') renderWeak();
+        if (tab === 'tutor') renderChat();
+        if (tab === 'psych') renderSR();
+        if (tab === 'planner') renderPlan();
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+      document.querySelectorAll('.goto-btn').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-goto'))));
+
+      ['themeBtn', 'themeBtnDesktop'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          state.dark = !state.dark;
+          applyTheme();
+          save();
+        });
+      });
+
+      document.getElementById('langBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'hi' ? 'en' : 'hi';
+        document.getElementById('langBtn').textContent = state.lang === 'hi' ? 'अ / A: हिंदी' : 'अ / A: English';
+        save();
+        toast(state.lang === 'hi' ? 'भाषा: हिंदी' : 'Language: English');
+      });
+
+      document.getElementById('qModeAll').addEventListener('click', () => { qMode = 'all'; buildQuizPool(); renderQuiz(); });
+      document.getElementById('qModePyq').addEventListener('click', () => { qMode = 'pyq'; buildQuizPool(); renderQuiz(); });
+      document.getElementById('qModeWeak').addEventListener('click', () => { qMode = 'weak'; buildQuizPool(); renderQuiz(); });
+      document.getElementById('retakeWeakBtn').addEventListener('click', () => { qMode = 'weak'; buildQuizPool(); switchTab('quiz'); });
+
+      document.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', () => askTutor(b.getAttribute('data-q'))));
+      document.getElementById('chatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        askTutor(inp.value);
+        inp.value = '';
+      });
+
+      document.getElementById('toggleAiKeyBox').addEventListener('click', () => {
+        const box = document.getElementById('aiKeyBox');
+        const inp = document.getElementById('geminiKeyInput');
+        inp.value = state.geminiApiKey || '';
+        box.classList.toggle('hidden');
+      });
+      document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+        const val = document.getElementById('geminiKeyInput').value.trim();
+        state.geminiApiKey = val;
+        save();
+        document.getElementById('aiKeyBox').classList.add('hidden');
+        renderChat();
+        toast(val ? '🟢 Live Gemini AI चालू हो गया!' : 'ऑफ़लाइन नोट्स मोड सक्रिय।');
+      });
+      document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
+        state.geminiApiKey = '';
+        document.getElementById('geminiKeyInput').value = '';
+        save();
+        document.getElementById('aiKeyBox').classList.add('hidden');
+        renderChat();
+        toast('API Key हटा दी गई। ऑफ़लाइन मोड चालू है।');
+      });
+
+      document.getElementById('pomoToggleBtn').addEventListener('click', () => {
+        if (pomoId) {
+          clearInterval(pomoId);
+          pomoId = null;
+          document.getElementById('pomoToggleBtn').textContent = 'Start Focus';
+          return;
+        }
+        document.getElementById('pomoToggleBtn').textContent = 'Pause';
+        pomoId = setInterval(() => {
+          pomoSec -= 1;
+          if (pomoSec <= 0) {
+            clearInterval(pomoId);
+            pomoId = null;
+            state.focusMins += 25;
+            pomoSec = 25 * 60;
+            save();
+            updateMeta();
+            toast('🎉 25 मिनट फ़ोकस सत्र पूरा!');
+            document.getElementById('pomoToggleBtn').textContent = 'Start Focus';
+          }
+          const m = String(Math.floor(pomoSec / 60)).padStart(2, '0');
+          const s = String(pomoSec % 60).padStart(2, '0');
+          document.getElementById('pomoTime').textContent = `${m}:${s}`;
+        }, 1000);
+      });
+
+      document.getElementById('pomoResetBtn').addEventListener('click', () => {
+        if (pomoId) { clearInterval(pomoId); pomoId = null; }
+        pomoSec = 25 * 60;
+        document.getElementById('pomoTime').textContent = '25:00';
+        document.getElementById('pomoToggleBtn').textContent = 'Start Focus';
+      });
+
+      document.getElementById('rebalanceBtn').addEventListener('click', () => {
+        let moved = 0;
+        state.plan.forEach(p => {
+          if (p.status === 'missed') { p.status = 'rescheduled'; moved++; }
+        });
+        save();
+        renderPlan();
+        toast(moved ? `${moved} छूटे कार्य रीबैलेंस किए गए!` : 'कोई छूटा कार्य नहीं है।');
+      });
+
+      applyTheme();
+      buildQuizPool();
+      switchTab('overview');
+    });
+  </script>
+</body>
+</html>
